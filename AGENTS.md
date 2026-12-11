@@ -19,7 +19,8 @@ The build uses the Dockerfile at the root on every account.
 ## Configuration
 
 - `PORT` and `DATABASE_URL` are set by Dockhold. Do not set them, and never hardcode a port.
-- `N8N_ENCRYPTION_KEY` (secret): encrypts saved credentials; set it BEFORE the user creates any credential, and never change it afterwards. Generate with `openssl rand -hex 16`.
+- `N8N_ENCRYPTION_KEY` (secret): encrypts saved credentials. The app refuses to start without it (one log line says so); never change it once a credential is saved. Generate with `openssl rand -hex 16`.
+- The app also refuses to start without the managed database (no `DATABASE_URL`).
 - `N8N_HOST` (plain variable): the app's host, for example `n8n-starter-xxxx.dockhold.app`; known only after the first deploy.
 - `WEBHOOK_URL` (plain variable): `https://<that host>/`; known only after the first deploy.
 - Secrets (tokens, API keys, passwords) never go in a file in this repo: not in `.env`, not in `dockhold.json`, not in code, not in a commit. Create them in the Secrets section of the Dockhold dashboard and attach them on the app's Variables page.

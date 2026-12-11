@@ -1,13 +1,13 @@
 # Self-hosted n8n on Dockhold
 
 Run your **own** [n8n](https://n8n.io) automation instance on
-[Dockhold](https://dockhold.eu) — wired to a managed database so your workflows
+[Dockhold](https://dockhold.eu), wired to a managed database so your workflows
 and credentials persist. This template is the upstream n8n image plus a small
 entrypoint that configures it for Dockhold's port, database, and HTTPS edge.
 
 [![Deploy on Dockhold](https://dockhold.eu/button.svg)](https://app.dockhold.eu/new?repo=https://github.com/dockhold/n8n-starter&name=n8n-starter&ref=button)
 
-## License — read this first
+## License: read this first
 
 n8n is **not** MIT/open-source. It's distributed under the
 [**Sustainable Use License**](https://docs.n8n.io/sustainable-use-license/)
@@ -16,7 +16,7 @@ n8n is **not** MIT/open-source. It's distributed under the
 - ✅ You **may** run this for your **own** internal or business automations, and
   build workflows for clients.
 - ❌ You **may not** offer this n8n instance as a paid service to others,
-  white-label it, or charge people for access — that needs a
+  white-label it, or charge people for access. That needs a
   [commercial license from n8n](https://n8n.io). That restriction is **your**
   responsibility as the operator.
 
@@ -29,15 +29,17 @@ under its own license.
 > the free tier provides, so deploy this on Pro (or higher).
 
 1. Click **Use this template** (or fork this repo).
-2. **Before deploying**, plan to set `N8N_ENCRYPTION_KEY` (see below) — saved
-   credentials are encrypted with it.
+2. **Before deploying**, make `N8N_ENCRYPTION_KEY` (see below). Saved
+   credentials are encrypted with it, and the app does not start without it.
 3. [Deploy it](https://app.dockhold.eu/new?repo=https://github.com/dockhold/n8n-starter)
    and **check "Add a managed database."** Dockhold injects `DATABASE_URL`; the
    entrypoint points n8n at Postgres automatically.
 4. In the dashboard set:
-   - `N8N_ENCRYPTION_KEY` — a stable secret (**use the Vault**). Generate one:
-     `openssl rand -hex 16`. **Set this before you create any credentials** — if
-     it changes, saved credentials can't be decrypted.
+   - `N8N_ENCRYPTION_KEY`: a secret, under Secrets in the dashboard sidebar.
+     Generate one with `openssl rand -hex 16`. The app refuses to start until
+     it is set, so nothing is saved under a key you don't have. **Never change
+     it** after you save a credential: n8n can't read credentials saved under
+     the old key.
    - `N8N_HOST` = your app's host (e.g. `n8n-starter-xxxx.dockhold.app`)
    - `WEBHOOK_URL` = `https://<that host>/`
    Then restart.
@@ -57,9 +59,11 @@ Or from a terminal: `npx dockhold login`, then `npx dockhold deploy --db` (the `
 The [`entrypoint.sh`](entrypoint.sh) adapts upstream n8n to Dockhold:
 
 - **Port:** binds `0.0.0.0:$PORT` (`N8N_PORT`/`N8N_LISTEN_ADDRESS`).
+- **Refuses to start** without `N8N_ENCRYPTION_KEY` or a managed database, and
+  says in the app's logs which one is missing. Without them n8n would run on a
+  key and a file of its own on the app's disk, which a restart wipes.
 - **Database:** maps the injected `DATABASE_URL` to n8n's `DB_TYPE=postgresdb`
-  and `DB_POSTGRESDB_*`. **This is essential** — app filesystems are ephemeral,
-  so without Postgres n8n would lose everything on restart.
+  and `DB_POSTGRESDB_*`.
 - **User folder:** `/tmp/n8n` (the container runs as a non-root user that can't
   write n8n's default home). Real state is in Postgres + the encryption key, so
   an ephemeral folder is fine.
@@ -73,5 +77,5 @@ to a specific version (e.g. `n8nio/n8n:1.70.0`) so deploys are reproducible.
 
 ## Full walkthrough
 
-[Deploy n8n](https://dockhold.eu/docs/recipes/deploy-n8n) — the step-by-step
+[Deploy n8n](https://dockhold.eu/docs/recipes/deploy-n8n): the step-by-step
 recipe, including the required variables and the license note.
