@@ -1,13 +1,13 @@
 # Self-hosted n8n on Dockhold
 
 Run your **own** [n8n](https://n8n.io) automation instance on
-[Dockhold](https://dockhold.eu) — wired to a managed database so your workflows
+[Dockhold](https://dockhold.eu), wired to a managed database so your workflows
 and credentials persist. This template is the upstream n8n image plus a small
 entrypoint that configures it for Dockhold's port, database, and HTTPS edge.
 
 [![Deploy on Dockhold](https://dockhold.eu/button.svg)](https://app.dockhold.eu/new?repo=https://github.com/dockhold/n8n-starter&name=n8n-starter&ref=button)
 
-## License — read this first
+## License: read this first
 
 n8n is **not** MIT/open-source. It's distributed under the
 [**Sustainable Use License**](https://docs.n8n.io/sustainable-use-license/)
@@ -16,7 +16,7 @@ n8n is **not** MIT/open-source. It's distributed under the
 - ✅ You **may** run this for your **own** internal or business automations, and
   build workflows for clients.
 - ❌ You **may not** offer this n8n instance as a paid service to others,
-  white-label it, or charge people for access — that needs a
+  white-label it, or charge people for access. That needs a
   [commercial license from n8n](https://n8n.io). That restriction is **your**
   responsibility as the operator.
 
@@ -77,5 +77,5 @@ to a specific version (e.g. `n8nio/n8n:1.70.0`) so deploys are reproducible.
 
 ## Full walkthrough
 
-[Deploy n8n](https://dockhold.eu/docs/recipes/deploy-n8n) — the step-by-step
+[Deploy n8n](https://dockhold.eu/docs/recipes/deploy-n8n): the step-by-step
 recipe, including the required variables and the license note.

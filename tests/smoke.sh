@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # Smoke test for the n8n-starter image, run the way Dockhold runs it: user
 # 1001, every capability dropped, no privilege escalation, 1 GB of memory and
-# no swap, a fixed PORT and a generated encryption key. One restriction goes
+# no swap, a fixed PORT and a generated encryption key. Two restrictions go
 # further than Dockhold does: there is no outbound network, so the app starts
-# without downloading anything. The database is a throwaway Postgres on the
-# same isolated network. Nothing upstream is mocked.
+# without downloading anything, and the root filesystem is read-only, so it
+# writes only to /tmp. The database is a throwaway Postgres on the same
+# isolated network. Nothing upstream is mocked.
 #
 # What it proves: the app refuses to start without N8N_ENCRYPTION_KEY or
 # without a database, with one clear line each, and starts when both are
-# there (the control, so a refusal cannot pass on an image that never starts).
+# there and writes its tables to that database (the control, so a refusal
+# cannot pass on an image that never starts).
 #
 # Usage: tests/smoke.sh <image>
 # Needs: docker, bash 4 or newer. Exits non-zero if any case fails.
@@ -59,7 +61,7 @@ start_app() {
   docker rm -f "$APP" >/dev/null 2>&1 || true
   docker run -d --name "$APP" --network "$NET" --network-alias n8n \
     --user 1001:1001 --cap-drop ALL --security-opt no-new-privileges \
-    --memory 1024m --memory-swap 1024m \
+    --memory 1024m --memory-swap 1024m --read-only --tmpfs /tmp \
     -e "PORT=$PORT" "$@" "$IMAGE" >/dev/null
 }
 
@@ -76,12 +78,13 @@ wait_exit() {
   echo running
 }
 
-# Waits until /healthz answers 200 or the container exits.
+# Waits until /healthz/readiness answers 200 (the database is connected and
+# migrated) or the container exits.
 wait_health() {
   local i
   for i in $(seq 1 240); do
     app_running || return 1
-    if docker exec "$CURL" curl -sf -m 3 -o /dev/null "$URL/healthz" 2>/dev/null; then return 0; fi
+    if docker exec "$CURL" curl -sf -m 3 -o /dev/null "$URL/healthz/readiness" 2>/dev/null; then return 0; fi
     sleep 0.5
   done
   return 1
@@ -131,6 +134,10 @@ if wait_health; then
 else
   fail "starts with the key and the database (control)"
 fi
+# The address parsing worked only if n8n created its tables in our Postgres.
+tables=$(docker exec "$PG" psql -U n8n -d n8n -tAc \
+  "select count(*) from information_schema.tables where table_name in ('credentials_entity', 'workflow_entity')" 2>/dev/null || echo 0)
+report "keeps credentials and workflows in the database (control)" "$([ "$tables" = 2 ] && echo true || echo false)"
 
 ok=true
 log=$(app_logs)
