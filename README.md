@@ -29,15 +29,17 @@ under its own license.
 > the free tier provides, so deploy this on Pro (or higher).
 
 1. Click **Use this template** (or fork this repo).
-2. **Before deploying**, plan to set `N8N_ENCRYPTION_KEY` (see below) — saved
-   credentials are encrypted with it.
+2. **Before deploying**, make `N8N_ENCRYPTION_KEY` (see below). Saved
+   credentials are encrypted with it, and the app does not start without it.
 3. [Deploy it](https://app.dockhold.eu/new?repo=https://github.com/dockhold/n8n-starter)
    and **check "Add a managed database."** Dockhold injects `DATABASE_URL`; the
    entrypoint points n8n at Postgres automatically.
 4. In the dashboard set:
-   - `N8N_ENCRYPTION_KEY` — a stable secret (**use the Vault**). Generate one:
-     `openssl rand -hex 16`. **Set this before you create any credentials** — if
-     it changes, saved credentials can't be decrypted.
+   - `N8N_ENCRYPTION_KEY`: a secret, under Secrets in the dashboard sidebar.
+     Generate one with `openssl rand -hex 16`. The app refuses to start until
+     it is set, so nothing is saved under a key you don't have. **Never change
+     it** after you save a credential: n8n can't read credentials saved under
+     the old key.
    - `N8N_HOST` = your app's host (e.g. `n8n-starter-xxxx.dockhold.app`)
    - `WEBHOOK_URL` = `https://<that host>/`
    Then restart.
@@ -57,9 +59,11 @@ Or from a terminal: `npx dockhold login`, then `npx dockhold deploy --db` (the `
 The [`entrypoint.sh`](entrypoint.sh) adapts upstream n8n to Dockhold:
 
 - **Port:** binds `0.0.0.0:$PORT` (`N8N_PORT`/`N8N_LISTEN_ADDRESS`).
+- **Refuses to start** without `N8N_ENCRYPTION_KEY` or a managed database, and
+  says in the app's logs which one is missing. Without them n8n would run on a
+  key and a file of its own on the app's disk, which a restart wipes.
 - **Database:** maps the injected `DATABASE_URL` to n8n's `DB_TYPE=postgresdb`
-  and `DB_POSTGRESDB_*`. **This is essential** — app filesystems are ephemeral,
-  so without Postgres n8n would lose everything on restart.
+  and `DB_POSTGRESDB_*`.
 - **User folder:** `/tmp/n8n` (the container runs as a non-root user that can't
   write n8n's default home). Real state is in Postgres + the encryption key, so
   an ephemeral folder is fine.
