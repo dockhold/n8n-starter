@@ -70,10 +70,15 @@ The [`entrypoint.sh`](entrypoint.sh) adapts upstream n8n to Dockhold:
 - **HTTPS:** sets `N8N_PROTOCOL=https` and trusts the proxy so the editor and
   login work behind Dockhold's edge.
 
-## Pin a version
+## The n8n version
 
-For production, change `FROM n8nio/n8n:latest` in the [`Dockerfile`](Dockerfile)
-to a specific version (e.g. `n8nio/n8n:1.70.0`) so deploys are reproducible.
+The [`Dockerfile`](Dockerfile) pins one n8n version and its digest, so every
+build gives you the same n8n. To upgrade, read
+[n8n's release notes](https://github.com/n8n-io/n8n/releases), change the
+version and the digest in the `FROM` line, run
+`docker build -t n8n-starter:test . && tests/smoke.sh n8n-starter:test`, and
+push. Back up your database first: n8n updates its tables when a new version
+starts.
 
 ## Full walkthrough
 
